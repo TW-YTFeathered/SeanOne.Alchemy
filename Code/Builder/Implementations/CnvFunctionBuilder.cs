@@ -1,6 +1,9 @@
 // Copyright © TW-YTFeathered (https://github.com/TW-YTFeathered)
 // SeanOne™ - A Professional Project and Brand.
 
+using SeanOne.Alchemy.Definitions;
+using System;
+
 namespace SeanOne.Alchemy.Builder;
 
 public sealed class CnvFunctionBuilder : AlchemyFunctionBuilder<CnvFunctionBuilder, CnvParam>
@@ -9,27 +12,16 @@ public sealed class CnvFunctionBuilder : AlchemyFunctionBuilder<CnvFunctionBuild
 
     protected override string GetParamString(CnvParam param) => param.ToCnvParamString();
 
-    public CnvFunctionBuilder WithTemp(TempUnit from, TempUnit to)
-    {
-        if (from == to) return this;
+    public CnvFunctionBuilder WithTemp(TempUnit from, TempUnit to) => 
+        WithConversion(CnvParam.Temp, from, to);
 
-        string value = $"{from}->{to}";
-        return With(CnvParam.Temp, value);
-    }
+    public CnvFunctionBuilder WithLength(LengthUnit from, LengthUnit to) =>
+        WithConversion(CnvParam.Length, from, to);
 
-    public CnvFunctionBuilder WithLength(LengthUnit from, LengthUnit to)
-    {
-        if (from == to) return this;
+    public CnvFunctionBuilder WithWeight(WeightUnit from, WeightUnit to) => 
+        WithConversion(CnvParam.Weight, from, to);
 
-        string value = $"{from}->{to}";
-        return With(CnvParam.Length, value);
-    }
-
-    public CnvFunctionBuilder WithWeight(WeightUnit from, WeightUnit to) 
-    {
-        if (from == to) return this;
-
-        string value = $"{from}->{to}";
-        return With(CnvParam.Weight, value);
-    }
+    private CnvFunctionBuilder WithConversion<TUnit>(CnvParam param, TUnit from, TUnit to)
+        where TUnit : struct, Enum =>
+        With(param, $"{from}{DslSymbols.DefaultConversionSeparator}{to}");
 }
