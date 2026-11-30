@@ -120,7 +120,7 @@ internal static class CnvParams
 /// <summary>
 /// 提供整理 (Arrange) 相關指令的 DSL 參數名稱常數
 /// </summary>
-internal class ArrParams
+internal static class ArrParams
 {
     /// <summary>
     /// 指定排序方式或排序參數
