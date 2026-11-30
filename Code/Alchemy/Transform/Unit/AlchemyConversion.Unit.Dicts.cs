@@ -1,6 +1,7 @@
 // Copyright © TW-YTFeathered (https://github.com/TW-YTFeathered)
 // SeanOne™ - A Professional Project and Brand.
 
+using SeanOne.Alchemy.Definitions;
 using System;
 using System.Collections.Generic;
 using static SeanOne.Alchemy.UnitConversions.UnitConversion;
@@ -11,16 +12,14 @@ internal static class AlchemyConverterUnitDict
 {
     static AlchemyConverterUnitDict()
     {
-        var comparer = StringComparer.InvariantCultureIgnoreCase;
-
-        ActionsTemperature = InitUnitDict<TemperatureUnit>(comparer, TemperatureConverter.Convert);
-        ActionsWeight = InitUnitDict<WeightUnit>(comparer, WeightConverter.Convert);
-        ActionsLength = InitUnitDict<LengthUnit>(comparer, LengthConverter.Convert);
+        ActionsTemperature = InitUnitDict<TemperatureUnit>(TemperatureConverter.Convert);
+        ActionsWeight = InitUnitDict<WeightUnit>(WeightConverter.Convert);
+        ActionsLength = InitUnitDict<LengthUnit>(LengthConverter.Convert);
     }
 
-    private static Dictionary<string, Func<double, double>> InitUnitDict<T>(StringComparer comparer, Func<double, T, T, double> convertFunc) where T : struct, Enum
+    private static Dictionary<string, Func<double, double>> InitUnitDict<T>(Func<double, T, T, double> convertFunc) where T : struct, Enum
     {
-        Dictionary<string, Func<double, double>> dict = new(comparer);
+        Dictionary<string, Func<double, double>> dict = new(DslConfig.StringKeyComparer);
         var units = Enum.GetValues(typeof(T));
 
         foreach (T from in units)
@@ -31,8 +30,8 @@ internal static class AlchemyConverterUnitDict
 
                 Func<double, double> convert = value => convertFunc(value, from, to);
 
-                dict[$"{from}To{to}"] = convert;
-                dict[$"{from}->{to}"] = convert;
+                foreach (var sep in DslSymbols.ConversionSeparators)
+                    dict[$"{from}{sep}{to}"] = convert;
             }
         }
 

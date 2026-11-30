@@ -1,12 +1,15 @@
 // Copyright © TW-YTFeathered (https://github.com/TW-YTFeathered)
 // SeanOne™ - A Professional Project and Brand.
 
+using System;
+using System.Collections.Generic;
+
 namespace SeanOne.Alchemy.Definitions;
 
 /// <summary>
 /// DSL 符號定義類別，集中管理 DSL 語法解析中使用的各種符號常數。
 /// </summary>
-internal class DslSymbols
+internal static class DslSymbols
 {
     /// <summary>
     /// 用於字串轉義操作的轉義字元。
@@ -37,4 +40,14 @@ internal class DslSymbols
     /// 參數分隔符號，用於分隔參數名稱與其對應的值。
     /// </summary>
     public const string ParamSeparator = ":";
+
+    /// <summary>
+    /// 預設的轉換目標分隔符，用於 Builder 產生標準 DSL 字串。
+    /// </summary>
+    public const string DefaultConversionSeparator = "->";
+
+    /// <summary>
+    /// 所有支援的轉換目標分隔符，用於 Parser/Dict 進行相容性解析與匹配。
+    /// </summary>
+    public static IReadOnlyCollection<string> ConversionSeparators { get; } = Array.AsReadOnly([DefaultConversionSeparator, "To"]);
 }
