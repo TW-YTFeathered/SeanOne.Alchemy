@@ -1,11 +1,10 @@
 // Copyright © TW-YTFeathered (https://github.com/TW-YTFeathered)
 // SeanOne™ - A Professional Project and Brand.
 
+using SeanOne.Alchemy.Definitions;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
 
 namespace SeanOne.Alchemy.Sorting;
 
@@ -16,56 +15,46 @@ internal static class SortCommands
 {
     static SortCommands()
     {
-        var comparer = StringComparer.InvariantCultureIgnoreCase;
-
-        InitListSorterDict(comparer);
+        InitListSorterDict();
     }
 
-    private static void InitListSorterDict(StringComparer comparer)
+    private static void InitListSorterDict()
     {
-        Regex searchTruncation = new(@"^[A-Z][a-z]*");
+        Dictionary<string, Action<IList>> dict = new(DslConfig.StringKeyComparer);
 
-        Dictionary<string, Action<IList>> dict = new(comparer);
+        Add(dict, ListSorter.InsertionSortList,
+            asc: ["is", "insertion", "insertionsort"],
+            desc: ["isd", "insertiondesc", "insertiondescending"]);
 
-        foreach (var item in s_SortAlgorithmMap)
-        {
-            string key = item.Key;
+        Add(dict, ListSorter.ArraySortList,
+            asc: ["as", "arraysort"],
+            desc: ["asd", "arraysortdesc", "arraysortdescending"]);
 
-            string abbreviation = new(key.Where(char.IsUpper).ToArray());
-            string abbreviationDesc = abbreviation + "d";
+        Add(dict, ListSorter.LinqSortList,
+            asc: ["ls", "linq", "linqsort"],
+            desc: ["lsd", "linqsortdesc", "linqsortdescending"]);
 
-            string truncation = searchTruncation.Match(key).Value;
-            string truncationDesc = truncation + "desc";
-
-            string fullname = key;
-            string fullnameDesc = fullname + "descending";
-
-            var originalAction = item.Value;
-            Action<IList> wrappedAscending = list => originalAction(list, false);
-            Action<IList> wrappedDescending = list => originalAction(list, true);
-
-            dict[abbreviation] = wrappedAscending;
-            dict[truncation] = wrappedAscending;
-            dict[fullname] = wrappedAscending;
-
-            dict[abbreviationDesc] = wrappedDescending;
-            dict[truncationDesc] = wrappedDescending;
-            dict[fullnameDesc] = wrappedDescending;
-        }
         ListSorterActions = dict;
     }
 
-    private static readonly IReadOnlyDictionary<string, Action<IList, bool>> s_SortAlgorithmMap =
-        new Dictionary<string, Action<IList, bool>>()
-        {
-            ["InsertionSort"] = ListSorter.InsertionSortList,
-            ["ArraySort"] = ListSorter.ArraySortList,
-            ["LinqSort"] = ListSorter.LinqSortList
-        };
+    private static void Add(
+        Dictionary<string, Action<IList>> dict,
+        Action<IList, bool> sorter,
+        string[] asc,
+        string[] desc)
+    {
+        Action<IList> up = x => sorter(x, false);
+        Action<IList> down = x => sorter(x, true);
+
+        foreach (var key in asc)
+            dict.Add(key, up);
+        foreach (var key in desc)
+            dict.Add(key, down);
+    }
 
     /// <summary>
     /// 存放所有 IList 可以成功排序的參數
-    /// 鍵 (Key) 為命令字串 (如 "bs", "bubble")
+    /// 鍵 (Key) 為命令字串 (如 "is", "insertion")
     /// 值 (Value) 為對應的排序動作委託，接受 IList 參數並直接修改該清單
     /// </summary>
     /// <remarks>
