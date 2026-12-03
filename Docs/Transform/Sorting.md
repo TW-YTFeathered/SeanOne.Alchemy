@@ -18,21 +18,19 @@ Where `algorithm` is one of the supported algorithm keys, optionally followed by
 
 | Algorithm | Ascending Keys | Descending Keys |
 |-----------|----------------|------------------|
-| Insertion Sort | `is`, `insertion`, `insertionsort` | `isd`, `insertiondesc`, `insertiondescending` |
-| Array.Sort (built‑in) | `as`, `arraysort` | `asd`, `arraysortdesc`, `arraysortdescending` |
-| LINQ Sort | `ls`, `linq`, `linqsort` | `lsd`, `linqsortdesc`, `linqsortdescending` |
+| Insertion Sort | `is`, `insertion`, `insertionsort` | `isd`, `insertiondesc`, `insertionsortdescending` |
+| Array.Sort (built‑in) | `as`, `array`, `arraysort` | `asd`, `arraydesc`, `arraysortdescending` |
+| LINQ Sort | `ls`, `linq`, `linqsort` | `lsd`, `linqdesc`, `linqsortdescending` |
 
-## Abbreviation Generation
+## Alias Naming Conventions
 
-The library automatically recognizes multiple alias forms for each algorithm. These aliases are derived from the algorithm's full name using the following patterns:
+The built-in algorithms provide multiple pre-registered aliases following consistent naming patterns:
 
 | Derivation Method | Description | Example (`InsertionSort`) |
 |-------------------|-------------|---------------------------|
 | **Acronym** | Takes the uppercase letters from the full name. | `InsertionSort` → `IS` |
 | **First Word** | Uses the first word of the algorithm name. | `InsertionSort` → `insertion` |
 | **Full Name** | The entire algorithm name, case-insensitive. | `insertionsort` |
-
-This applies to all built-in algorithms.
 
 To request **descending** order, simply append `d` (or `desc`) to any of the above forms.  
 For example: `isd`, `insertiondesc`, or `insertiondescending`.
