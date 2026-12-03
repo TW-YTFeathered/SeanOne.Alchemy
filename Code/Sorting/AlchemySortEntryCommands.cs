@@ -24,15 +24,15 @@ internal static class SortCommands
 
         Add(dict, ListSorter.InsertionSortList,
             asc: ["is", "insertion", "insertionsort"],
-            desc: ["isd", "insertiondesc", "insertiondescending"]);
+            desc: ["isd", "insertiondesc", "insertionsortdescending"]);
 
         Add(dict, ListSorter.ArraySortList,
-            asc: ["as", "arraysort"],
-            desc: ["asd", "arraysortdesc", "arraysortdescending"]);
+            asc: ["as", "array", "arraysort"],
+            desc: ["asd", "arraydesc", "arraysortdescending"]);
 
         Add(dict, ListSorter.LinqSortList,
             asc: ["ls", "linq", "linqsort"],
-            desc: ["lsd", "linqsortdesc", "linqsortdescending"]);
+            desc: ["lsd", "linqdesc", "linqsortdescending"]);
 
         ListSorterActions = dict;
     }
