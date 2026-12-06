@@ -4,5 +4,6 @@ param (
     [string]$OutputDir = "./nupkgs"
 )
 
-Write-Host "開始打包 NuGet，版本: $Version" -ForegroundColor Green
+Write-Host "Starting NuGet packaging, Version: $Version" -ForegroundColor Cyan
 dotnet pack SeanOne.Alchemy.csproj -c $Configuration -o $OutputDir -p:Version=$Version
+Write-Host "NuGet packaging finished, Version: $Version" -ForegroundColor Green
