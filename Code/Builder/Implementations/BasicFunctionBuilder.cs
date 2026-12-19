@@ -1,11 +1,13 @@
 // Copyright © TW-YTFeathered (https://github.com/TW-YTFeathered)
 // SeanOne™ - A Professional Project and Brand.
 
+using SeanOne.Alchemy.Definitions;
+
 namespace SeanOne.Alchemy.Builder;
 
 public sealed class BasicFunctionBuilder : AlchemyFunctionBuilder<BasicFunctionBuilder, BasicParam>
 {
-    internal BasicFunctionBuilder(AlchemyBuilder pb) : base(pb, "basic") { }
+    internal BasicFunctionBuilder(AlchemyBuilder pb) : base(pb, DslMethods.DefaultBasic) { }
 
     protected override string GetParamString(BasicParam param) => param.ToBasicParamString();
 

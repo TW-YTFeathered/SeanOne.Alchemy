@@ -11,7 +11,7 @@ partial class Alchemy
 {
     private static AlchemyResult Cnv(object copyObj, string dslInstruction)
     {
-        Judge.EnsureParameters(dslInstruction, "cnv");
+        Judge.EnsureParameters(dslInstruction, DslMethods.DefaultConvert);
 
         // 溫度轉換部分
         string tempCnvIns = dslInstruction.ParamField(CnvParams.Temp);

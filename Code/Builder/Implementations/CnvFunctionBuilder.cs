@@ -8,7 +8,7 @@ namespace SeanOne.Alchemy.Builder;
 
 public sealed class CnvFunctionBuilder : AlchemyFunctionBuilder<CnvFunctionBuilder, CnvParam>
 {
-    internal CnvFunctionBuilder(AlchemyBuilder pb) : base(pb, "cnv") { }
+    internal CnvFunctionBuilder(AlchemyBuilder pb) : base(pb, DslMethods.DefaultConvert) { }
 
     protected override string GetParamString(CnvParam param) => param.ToCnvParamString();
 

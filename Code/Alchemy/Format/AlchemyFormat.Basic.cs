@@ -16,7 +16,7 @@ partial class Alchemy
     /// <param name="dslInstruction"> Dsl 指令 </param>
     private static string Basic(object obj, string dslInstruction)
     {
-        Judge.EnsureParameters(dslInstruction, "basic");
+        Judge.EnsureParameters(dslInstruction, DslMethods.DefaultBasic);
 
         string begin = dslInstruction.ParamField(CommonParams.Begin);
         string end = dslInstruction.ParamField(CommonParams.End);

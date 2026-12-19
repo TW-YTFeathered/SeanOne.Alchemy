@@ -12,7 +12,7 @@ partial class Alchemy
 {
     private static AlchemyResult Arr(object copyObj, string dslInstruction)
     {
-        Judge.EnsureParameters(dslInstruction, "arr");
+        Judge.EnsureParameters(dslInstruction, DslMethods.DefaultArrange);
 
         // 排序部分
         string sortStr = dslInstruction.ParamField(ArrParams.Sort);

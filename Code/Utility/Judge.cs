@@ -39,7 +39,7 @@ internal static class Judge
     // 定義每個方法支援的參數
     private static readonly Dictionary<string, HashSet<string>> s_MethodParameters = new()
     {
-        ["basic"] = [
+        [DslMethods.DefaultBasic] = [
             CommonParams.Begin, CommonParams.End,
             CommonParams.Tostring,
             CommonParams.Prefix, CommonParams.Suffix
@@ -60,10 +60,10 @@ internal static class Judge
             IDictionaryParams.DictFormat, IDictionaryParams.KeyFormat, IDictionaryParams.ValueFormat,
             CommonParams.Prefix, CommonParams.Suffix
         ],
-        ["arr"] = [
+        [DslMethods.DefaultArrange] = [
             ArrParams.Sort
         ],
-        ["cnv"] = [
+        [DslMethods.DefaultConvert] = [
             CnvParams.Length,
             CnvParams.Weight,
             CnvParams.Temp
@@ -129,7 +129,7 @@ internal static class Judge
     private static string DetermineMethodType(Type objectType)
     {
         if (objectType is null)
-            return "basic"; // 預設為 basic
+            return DslMethods.DefaultBasic; // 預設為 basic
 
         // 如果是字典類型
         if (objectType.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IDictionary<,>)) ||
@@ -141,6 +141,6 @@ internal static class Judge
             return "FE_ProcessEnumerable";
 
         // 預設為 basic
-        return "basic";
+        return DslMethods.DefaultBasic;
     }
 }
