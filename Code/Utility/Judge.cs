@@ -44,7 +44,7 @@ internal static class Judge
             CommonParams.Tostring,
             CommonParams.Prefix, CommonParams.Suffix
         ],
-        ["FE_ProcessEnumerable"] = [
+        ["fe_enumerable"] = [
             CommonParams.Begin, CommonParams.End,
             IEnumerableParams.FinalPairSeparator,
             IEnumerableParams.ExcludeLastEnd,
@@ -52,7 +52,7 @@ internal static class Judge
             CommonParams.Tostring,
             CommonParams.Prefix, CommonParams.Suffix
         ],
-        ["FE_ProcessDictionary"] = [
+        ["fe_dictionary"] = [
             CommonParams.Begin, CommonParams.End,
             IEnumerableParams.FinalPairSeparator,
             IEnumerableParams.ExcludeLastEnd,
@@ -75,16 +75,10 @@ internal static class Judge
     /// </summary>
     /// <param name="dslInstruction">DSL 指令字串</param>
     /// <param name="methodType">指令名稱 (如 "basic", "arr", "fe")</param>
-    /// <param name="targetType">目標物件的型別 (用於 CodeParametersAuto)，若為 null 則使用 CodeParameters</param>
-    public static void EnsureParameters(string dslInstruction, string methodType, Type targetType = null)
+    public static void EnsureParameters(string dslInstruction, string methodType)
     {
-        bool hasInvalid = false;
         List<string> invalid = null;
-        if (targetType is null)
-            hasInvalid = !CodeParameters(dslInstruction, methodType, out invalid);
-        else
-            hasInvalid = !CodeParametersAuto(dslInstruction, targetType, out invalid);
-
+        bool hasInvalid = !CodeParameters(dslInstruction, methodType, out invalid);
         if (hasInvalid)
             throw new ArgumentException($"Invalid parameters for {methodType} processing: {string.Join(", ", invalid)}");
     }

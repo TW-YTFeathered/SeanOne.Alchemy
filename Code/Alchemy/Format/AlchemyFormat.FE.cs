@@ -36,7 +36,7 @@ partial class Alchemy
         // 處理字典類型
         if (obj is IDictionary dictionary)
         {
-            Judge.EnsureParameters(dslInstruction, "dictionary", dictionary.GetType());
+            Judge.EnsureParameters(dslInstruction, "fe_dictionary");
 
             if (options.fe_opt)
                 return FE_ProcessDictionary_Optimized(dictionary, options);
@@ -45,7 +45,7 @@ partial class Alchemy
         }
 
         // 處理普通集合類型
-        Judge.EnsureParameters(dslInstruction, "enumerable", enumerable.GetType());
+        Judge.EnsureParameters(dslInstruction, "fe_enumerable");
 
         if (options.fe_opt)
             return FE_ProcessEnumerable_Optimized(enumerable, options);
