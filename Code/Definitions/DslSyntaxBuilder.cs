@@ -39,14 +39,21 @@ internal static class DslSyntaxBuilder
             return value;
 
         char q0 = DslSymbols.QuoteSymbol[0];
-        if (value.IndexOf(q0) < 0)
+        char escapeChar = DslSymbols.EscapeChar;
+
+        int length = value.Length;
+        int last = length - 1;
+
+        if (value.IndexOf(q0) < 0 && value[last] != escapeChar)
             return value; // 沒命中就直接回傳
 
-        StringBuilder escaped = new();
+        StringBuilder escaped = new(length);
 
-        foreach (char ch in value)
+        for (int i = 0; i < length; i++)
         {
-            if (ch == q0)
+            char ch = value[i];
+
+            if (ch == q0 || (ch == escapeChar && i == last))
                 escaped.Append(DslSymbols.UnicodeEscapePrefix)
                     .Append(((int)ch).ToString($"X{DslSymbols.UnicodeEscapeHexDigits}"));
             else
