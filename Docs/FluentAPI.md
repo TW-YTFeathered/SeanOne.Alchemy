@@ -116,7 +116,7 @@ Each `With...` method:
 
 - Translates the enum member to its DSL parameter name.
 - Wraps the value in double quotes.
-- Escapes embedded double quotes as `\u0022`.
+- Escapes embedded double quotes as `\u0022`, and a trailing backslash as `\u005C` so it does not escape the closing quote.
 - Returns the same builder for chaining.
 
 On a function builder, the current stage is committed when one of these is called:
@@ -289,7 +289,7 @@ The unit enums live in `SeanOne.Alchemy.Builder`:
 
 The helpers generate values such as `"C->F"`, `"CM->IN"`, and `"Kg->G"`.
 
-> ℹ️ If the source and target units are the same, the typed helper returns the builder unchanged and does not emit a parameter. Raw DSL does not perform identity conversion: `C->C` and `CtoC` throw `ArgumentException`. See [Temperature](Transform/Temperature.md#same-unit-conversions), [Length](Transform/Length.md#same-unit-conversions), and [Weight](Transform/Weight.md#same-unit-conversions).
+> ℹ️ The typed helpers do **not** special-case equal units: `WithTemp(TempUnit.C, TempUnit.C)` emits `/temp:"C->C"` just like any other pair. Same as raw DSL (`C->C`, `CtoC`), a same-unit pair is not an identity conversion and throws `ArgumentException` (`Unknown conversion instruction: ...`) when executed. To leave a value unchanged, do not add the conversion parameter at all. See [Temperature](Transform/Temperature.md#same-unit-conversions), [Length](Transform/Length.md#same-unit-conversions), and [Weight](Transform/Weight.md#same-unit-conversions).
 
 ### Example
 
@@ -492,7 +492,7 @@ The legacy API only covered formatting (`basic`, `fe`). Unit conversion (`cnv`) 
 ## Additional Notes
 
 - **Compile-time safety is limited to signatures.** The enums prevent misspelled parameter names, but the library still validates semantic rules such as required `dict-format`, supported sort keys, and valid conversion units at execution time.
-- **Values are automatically quoted.** Embedded double quotes are encoded as `\u0022`. DSL escape sequences such as `\n` and `\u000A` are still interpreted when the instruction is executed; see [DSL Syntax](DSLSyntax.md).
+- **Values are automatically quoted.** Embedded double quotes are encoded as `\u0022`, and a trailing backslash is encoded as `\u005C` so it does not escape the closing quote. DSL escape sequences such as `\n` and `\u000A` are still interpreted when the instruction is executed; see [DSL Syntax](DSLSyntax.md).
 - **Parameter order is preserved.** Parameters are emitted in the order the `With...` calls are made.
 - **One builder stage emits one instruction.** Use `ThenXxx()` or separate `SelectXxx()` calls for multiple instructions.
 - **No raw-command append is exposed.** `AlchemyBuilder.AddCommand` is internal; build instructions through the typed builders.

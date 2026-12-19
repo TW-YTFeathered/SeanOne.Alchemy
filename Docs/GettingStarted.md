@@ -68,7 +68,7 @@ Use these to convert the wrapped object into a specific primitive type.
 
 ### Collection Conversion
 
-Use these to convert every element of a collection into a specific type. Each method iterates the collection and applies the corresponding parser to each element, returning a **new** `List<T>`.
+Use these to convert every element of a collection into a specific type. Each method iterates the collection and applies the corresponding parser to each element, returning a **new** `List<T>`. (If the wrapped object already implements `IEnumerable<T>` for the target type, the elements are copied into a new `List<T>` without re-parsing.)
 
 | Method | Description |
 | :--- | :--- |
@@ -99,12 +99,15 @@ var result = Alchemy.Transform(temps, "arr /sort:is", "cnv /temp:F->C");
 If you prefer compile‑time safety:
 
 ```csharp
+using SeanOne.Alchemy;
 using SeanOne.Alchemy.Builder;
 
-string output = AlchemyFormatBuilder.SelectBasic()
-    .With(BasicParam.ToString, "F2")
-    .With(BasicParam.Prefix, "Value: ")
-    .BuildRun(5);
+string output = AlchemyBuilder.SelectBasic()
+    .WithToString("F2")
+    .WithPrefix("Value: ")
+    .Execute(5)
+    .GetString();
+// output == "Value: 5.00"
 ```
 
 ## Next Steps

@@ -31,7 +31,7 @@ Only conversions between different units are registered. A same-unit pair is not
 
 To leave a value unchanged, omit `/length` entirely.
 
-> 💡 The Fluent API's `WithLength(LengthUnit.M, LengthUnit.M)` detects equal units and emits no `/length` parameter; it also performs no identity conversion. See [Fluent API](../FluentAPI.md#unit-conversions).
+> 💡 The Fluent API's `WithLength(LengthUnit.M, LengthUnit.M)` behaves the same way: it emits `/length:"M->M"` (no equal-unit special case), so executing it throws `ArgumentException`. To leave a value unchanged, do not add `/length`. See [Fluent API](../FluentAPI.md#unit-conversions).
 
 ## Supported Units
 

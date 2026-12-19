@@ -80,12 +80,16 @@ Alchemy.Format(dates, "fe /tostring:yyyy-MM-dd /end:\\n");
 ## Fluent API Equivalent
 
 ```csharp
-AlchemyFormatBuilder.SelectFeSeq()
-    .With(FeSeqParam.ToString, "F2")
-    .With(FeSeqParam.End, ", ")
-    .With(FeSeqParam.FinalPairSeparator, " and ")
-    .With(FeSeqParam.ExcludeLastEnd, true)
-    .BuildRun(myList);
+using SeanOne.Alchemy;
+using SeanOne.Alchemy.Builder;
+
+string output = AlchemyBuilder.SelectFeSeq()
+    .WithToString("F2")
+    .WithEnd(", ")
+    .WithFinalPairSeparator(" and ")
+    .WithExcludeLastEnd()
+    .Execute(myList)
+    .GetString();
 ```
 
 ## Notes

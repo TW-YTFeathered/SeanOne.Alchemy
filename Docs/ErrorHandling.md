@@ -5,7 +5,7 @@ This document lists common exceptions thrown by `Alchemy.Format`, `Alchemy.Trans
 
 ## `Alchemy.Format` Exceptions
 
-`Alchemy.Format` handles three categories of operations: **formatting** (`basic`/`fe` as a fallback). Exceptions are thrown immediately when validation fails.
+`Alchemy.Format` handles formatting operations: `basic`, `fe`, and `foreach`. Exceptions are thrown immediately when validation fails.
 
 ### ArgumentNullException
 
@@ -23,8 +23,8 @@ This document lists common exceptions thrown by `Alchemy.Format`, `Alchemy.Trans
 | `String is not supported for 'fe' directive` (or `'foreach'`) | You tried to format a `string` with `fe`. | Use `basic` instead, or wrap the string in a collection like `new[] { myString }`. |
 | `Object must implement IEnumerable for 'fe' directive` | You used `fe` on a non‑collection object. | Use `basic` for single objects. If you intended a collection, ensure it implements `IEnumerable`. |
 | `Invalid parameters for basic processing: invalid, unknown` | The DSL instruction contains parameter(s) not allowed for `basic`. | Check the list of allowed parameters for `basic` (`tostring`, `prefix`, `suffix`, `begin`, `end`). Remove unsupported ones. |
-| `Invalid parameters for enumerable processing: dict-format` | The DSL contains parameters that are not allowed for sequences (e.g., `/dict-format` used on a list). | Only use dictionary‑specific parameters (`dict-format`, `key-format`, `value-format`) when the input is actually an `IDictionary`. |
-| `Invalid parameters for dictionary processing: sort` | The DSL contains parameters not allowed for dictionaries (e.g., `/sort` is not valid for dictionaries). | Use valid dictionary parameters: `dict-format`, `key-format`, `value-format`, `begin`, `end`, `prefix`, `suffix`, `exclude-last-end` (and optionally `fe-opt`). |
+| `Invalid parameters for fe_enumerable processing: dict-format` | The DSL contains parameters that are not allowed for sequences (e.g., `/dict-format` used on a list). | Only use dictionary‑specific parameters (`dict-format`, `key-format`, `value-format`) when the input is actually an `IDictionary`. |
+| `Invalid parameters for fe_dictionary processing: sort` | The DSL contains parameters not allowed for dictionaries (e.g., `/sort` is not valid for dictionaries). | Use valid dictionary parameters: `dict-format`, `key-format`, `value-format`, `begin`, `end`, `prefix`, `suffix`, `exclude-last-end` (and optionally `fe-opt`). |
 | `Collection elements must implement IFormattable for 'tostring'. Found: {TypeName}` | You used `/tostring` but one of the elements (or the object itself in `basic`) does not implement `IFormattable`. Common example: trying to format a `string` with `/tostring:F2`. | Remove `/tostring` if you don't need custom formatting. If you need numeric formatting, ensure the collection contains numeric types (like `int`, `double`, `DateTime`, etc.), not `string`. |
 | `Parameter '/xxx:' is specified multiple times.` | The same parameter (e.g., `/tostring`) appears more than once in the same instruction. | Use each parameter only once. Combine or remove duplicates. |
 
@@ -43,7 +43,7 @@ This document lists common exceptions thrown by `Alchemy.Format`, `Alchemy.Trans
 | Exception | Scenario |
 |-----------|----------|
 | `ArgumentNullException` | The input object is `null`, or the DSL instruction string is `null` or empty. |
-| `ArgumentException` (parameter validation) | The DSL instruction contains parameters not allowed for the requested operation. The error message will indicate which operation (`arr`, `cnv`, `enumerable`, `dictionary`) and list the invalid parameters (e.g., `Invalid parameters for arr processing: sortx, unknown`). |
+| `ArgumentException` (parameter validation) | The DSL instruction contains parameters not allowed for the requested operation. The error message will indicate which operation (`arr`, `cnv`, `basic`, `fe_enumerable`, `fe_dictionary`) and list the invalid parameters (e.g., `Invalid parameters for arr processing: sortx, unknown`). |
 
 ### Unit Conversion (`/weight`, `/length`, `/temp`)
 
@@ -58,7 +58,7 @@ This document lists common exceptions thrown by `Alchemy.Format`, `Alchemy.Trans
 | `InvalidOperationException` | The conversion result overflows the target element type (e.g., converting a huge `double` to `int`). |
 | `OverflowException` | A single-value conversion result exceeds the range of the input type (e.g., `Transform(1e20, "cnv /temp:C->F")` on an `int`). Collections wrap this as `InvalidOperationException` instead. |
 
-> 💡 Same-unit instructions are **not** identity conversions. The API reports `Unknown conversion instruction: ...`; omit the conversion parameter (`/temp`, `/length`, or `/weight`) to leave values unchanged. The typed Fluent helpers (`WithTemp`, `WithLength`, `WithWeight`) skip equal pairs and emit no parameter, so they do not raise this exception. See [Temperature](Transform/Temperature.md#same-unit-conversions), [Length](Transform/Length.md#same-unit-conversions), [Weight](Transform/Weight.md#same-unit-conversions), and the [Fluent API](FluentAPI.md#unit-conversions).
+> 💡 Same-unit instructions are **not** identity conversions. The API reports `Unknown conversion instruction: ...`; omit the conversion parameter (`/temp`, `/length`, or `/weight`) to leave values unchanged. The typed Fluent helpers (`WithTemp`, `WithLength`, `WithWeight`) emit the pair verbatim (e.g. `WithTemp(TempUnit.F, TempUnit.F)` produces `/temp:"F->F"`), so executing them raises the same exception. See [Temperature](Transform/Temperature.md#same-unit-conversions), [Length](Transform/Length.md#same-unit-conversions), [Weight](Transform/Weight.md#same-unit-conversions), and the [Fluent API](FluentAPI.md#unit-conversions).
 
 ### Sorting (`/sort`)
 
@@ -88,15 +88,15 @@ These exceptions are raised by the builder state machine before or alongside the
 
 | Message / Scenario | What it means | How to fix |
 |-------------------|---------------|------------|
-| `Alchemy instruction cannot be null or empty` | An `AlchemyExecutable` contains no instructions and `Execute()` was called. This occurs when no builder stage emitted an instruction, or when the only configured conversion used equal source/target units and the typed helper emitted no parameter. | Emit at least one parameter, or avoid executing an empty pipeline. For conversion, use different source and target units. |
+| `Alchemy instruction cannot be null or empty` | An `AlchemyExecutable` contains no instructions and `Execute()` was called. This occurs when no builder stage emitted an instruction (e.g. every stage had no parameters, or the pipeline is empty). | Add at least one `With...` parameter before calling `Execute()`, or avoid executing an empty pipeline. |
 
-> 💡 Builder methods such as `With...` do not validate all DSL semantics. Missing `dict-format`, invalid sort keys, and invalid unit pairs are reported when `Execute()` calls `Alchemy.Format` or `Alchemy.Transform`; see the corresponding sections above. Raw same-unit instructions such as `F->F` throw `ArgumentException`; the typed Fluent conversion helpers skip equal units and emit no parameter. See [Fluent API](FluentAPI.md).
+> 💡 Builder methods such as `With...` do not validate all DSL semantics. Missing `dict-format`, invalid sort keys, and invalid unit pairs are reported when `Execute()` calls `Alchemy.Format` or `Alchemy.Transform`; see the corresponding sections above. Raw and typed same-unit instructions (`F->F`, or `WithTemp(TempUnit.F, TempUnit.F)` which emits `/temp:"F->F"`) throw `ArgumentException`; omit the conversion parameter to leave values unchanged. See [Fluent API](FluentAPI.md).
 
 ## `AlchemyResult` Exceptions
 
 When extracting data from an `AlchemyResult`, some methods have strict type requirements that can throw exceptions if not met.
 
-> ℹ️ The whole `GetXxx()` / `GetXxxList()` family reports failures as `InvalidCastException`, including parse failures. `InvalidOperationException` is only raised by `ToList<T>()`.
+> ℹ️ `GetXxx()` (single value) surfaces the parser's own exception for invalid text (`FormatException`, `OverflowException`), and `InvalidCastException` only when the wrapped value is `null`. `GetXxxList()` wraps per-element failures as `InvalidCastException` (`Failed to convert item at index {i}: '{item}'`), with the parser exception or the `null`-element message as the inner exception. `InvalidOperationException` is only raised by `ToList<T>()`.
 
 ### InvalidCastException
 
@@ -117,7 +117,7 @@ When extracting data from an `AlchemyResult`, some methods have strict type requ
 
 - DSL parameters are written with a leading `/` and a `:` separator, e.g., `/tostring:F2`. In error messages, parameter names are shown **without** the leading `/` for brevity.
 - `Alchemy.FormatAsync` and `Alchemy.TransformAsync` wraps the synchronous call in `Task.Run` – it throws the same exceptions, just asynchronously.
-- In `Transform(obj, params string[])`: `null` → `NullReferenceException`; empty entry → inherits the previous function name, or `MissingMethodException` if there is none. A single empty instruction → `ArgumentNullException`.
+- In `Transform(obj, params string[])`: `null` → `NullReferenceException`; empty entry → inherits the previous function name and **re-executes** that function on the previous step's result (it is only a no-op for `arr`/`cnv`; for `fe`/`basic` the previous output is formatted again — e.g. `["fe /end:\", \"", ""]` fails because the result is a `string`), or `MissingMethodException` if there is no name to inherit. A single empty instruction → `ArgumentNullException`.
 - `cnv` and `arr` without their parameters (`/temp`, `/length`, `/weight`, `/sort`) are no-ops: `Alchemy.Transform` still returns a deep clone of the input.
 - `null` elements inside a collection are formatted as empty strings – they **do not** cause exceptions.
 - `Alchemy.Format` does **not** modify the input object (no cloning). Only `Alchemy.Transform` performs deep cloning.

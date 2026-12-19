@@ -1,6 +1,6 @@
 # DSL Syntax Reference
 
-This document describes the common syntax rules for Alchemy DSL instructions, shared by both `Alchemy.Format` and `Alchemy.Transform`.
+This document describes the common syntax rules for Alchemy DSL instructions, shared by `Alchemy.Format` and `Alchemy.Transform`. The two entry points accept different functions: `Alchemy.Format` handles the formatting functions (`basic`, `fe`, `foreach`), while `Alchemy.Transform` handles the conversion functions (`cnv`, `convert`, `arr`, `arrange`) and routes formatting instructions to `Alchemy.Format`.
 
 ## Instruction Format
 
@@ -11,7 +11,7 @@ This document describes the common syntax rules for Alchemy DSL instructions, sh
 - The instruction starts with a function name (e.g., `basic`, `fe`, `cnv`).
 - Parameters begin with `/` followed by the parameter name and a colon `:`.
 - Parameter names are **case-sensitive**.
-- Function names are **case-sensitive** too. `Basic`, `FE` or `Cnv` are rejected with `MissingMethodException`; always use the lowercase spellings (`basic`, `fe`, `foreach`, `cnv`, `convert`, `arr`, `arrange`).
+- Function names are **case-sensitive** too. `Basic`, `FE` or `Cnv` are rejected with `MissingMethodException`; always use the lowercase spellings. `Alchemy.Format` accepts `basic`, `fe`, and `foreach`; `Alchemy.Transform` accepts those plus `cnv`, `convert`, `arr`, and `arrange`.
 - Values containing spaces or special characters (like `/`) must be enclosed in double quotes `" "`.
 - If the value itself needs to contain a double quote, escape it as `\"` or use the Unicode sequence `\u0022`.
 - Multiple instructions can be passed as an array; they execute sequentially.
@@ -81,12 +81,12 @@ Alchemy.Transform(data,
     "arr /sort:is",          // Step 1: sort ascending
     "cnv /temp:F->C"         // Step 2: convert Fahrenheit to Celsius
 );
-// Result: [-17.77, 37.77, 100.0] (sorted then converted)
+// Result: [0, 37.777..., 100] (sorted then converted)
 ```
 
 This differs from merging parameters into a single instruction – each instruction is processed independently and in the order provided.
 
-> ℹ️ **Empty entries:** inherits the previous function name (no-op). With no name to inherit → `MissingMethodException`; a single empty instruction → `ArgumentNullException`. `null` → `NullReferenceException`.
+> ℹ️ **Empty entries:** inherits the previous function name and **re-executes** it on the previous step's result. It is only a no-op for `arr` / `cnv`; for `fe` / `basic` the previous output (e.g. a `string`) is formatted again — `["fe /end:\", \"", ""]` throws `ArgumentException` because the second step tries to run `fe` on a `string`. With no name to inherit → `MissingMethodException`; a single empty instruction → `ArgumentNullException`. `null` → `NullReferenceException`.
 
 ### Instruction Name Auto-Completion
 

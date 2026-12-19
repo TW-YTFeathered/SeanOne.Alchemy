@@ -12,7 +12,7 @@ The `/sort` parameter sorts collections **in‑place** on a deep‑cloned copy. 
 arr /sort:algorithm
 ```
 
-Where `algorithm` is one of the supported algorithm keys, optionally followed by `d` or `desc` for descending order.
+Where `algorithm` is one of the supported algorithm keys listed below (ascending or descending).
 
 ## Supported Algorithms
 
@@ -32,8 +32,7 @@ The built-in algorithms provide multiple pre-registered aliases following consis
 | **First Word** | Uses the first word of the algorithm name. | `InsertionSort` → `insertion` |
 | **Full Name** | The entire algorithm name, case-insensitive. | `insertionsort` |
 
-To request **descending** order, simply append `d` (or `desc`) to any of the above forms.  
-For example: `isd`, `insertiondesc`, or `insertiondescending`.
+Each algorithm has its own pre-registered descending aliases (see the table above) — there is no automatic suffixing, so strings such as `insertiond` or `isdesc` are **not** recognised. For example: `isd`, `insertiondesc`, or `insertionsortdescending`.
 
 > 💡 **Tip:** When in doubt, the full name (e.g., `insertionsort`) is always a safe choice and works identically to the abbreviations.
 
@@ -82,5 +81,5 @@ If you need a different order, use multi‑instruction array (see [DSLSyntax.md]
 
 - Using `/sort` on a non‑`IList` → `ArgumentException`.
 - Unknown algorithm key → `ArgumentException`.
-- Elements not comparable → `InvalidOperationException`.
+- Elements not comparable → `ArgumentException` (`At least one object must implement IComparable.`) for insertion sort, or `InvalidOperationException` (`Failed to compare two elements in the array.`) for Array.Sort / LINQ sort.
 - See [ErrorHandling.md](../ErrorHandling.md) for details.

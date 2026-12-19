@@ -4,7 +4,7 @@
 
 ### Why does `\n` behave differently on Windows and Linux?
 
-Alchemy's `\n` is converted to `Environment.NewLine` at runtime. On Windows that's `\r\n`, on Unix `\n`. This matches default C# string behavior. For platform‑independent newlines, use `\u000A` (LF) or `\u000D\u000A` (CRLF).
+Alchemy's `\n` is converted to `Environment.NewLine` at runtime. On Windows that's `\r\n`, on Unix `\n`. Note that this differs from a regular C# string literal like `"\n"`, which is always LF (`\u000A`). For platform‑independent newlines, use `\u000A` (LF) or `\u000D\u000A` (CRLF).
 
 ### Does Alchemy modify my original object?
 
@@ -15,7 +15,7 @@ If you only need formatting, use `Alchemy.Format` to avoid the performance cost 
 
 ### Are the methods thread‑safe?
 
-The static methods `Alchemy.Format` and `Alchemy.Transform` are thread‑safe as long as the input object is not mutated concurrently. Reusable builders (`Build()`) produce instances that are not guaranteed thread‑safe; create separate instances per thread or synchronize access.
+The static methods `Alchemy.Format` and `Alchemy.Transform` are thread‑safe as long as the input object is not mutated concurrently. A builder (`SelectXxx()` / `ThenXxx()`) is stateful while it is being configured and should not be shared between threads; the `AlchemyExecutable` returned by `Build()` is immutable and can be reused and executed from multiple threads (assuming the input objects are not mutated concurrently).
 
 ## Culture and Globalization
 

@@ -31,7 +31,7 @@ Only conversions between different units are registered. A same-unit pair is not
 
 To leave a value unchanged, omit `/weight` entirely.
 
-> 💡 The Fluent API's `WithWeight(WeightUnit.Kg, WeightUnit.Kg)` detects equal units and emits no `/weight` parameter; it also performs no identity conversion. See [Fluent API](../FluentAPI.md#unit-conversions).
+> 💡 The Fluent API's `WithWeight(WeightUnit.Kg, WeightUnit.Kg)` behaves the same way: it emits `/weight:"Kg->Kg"` (no equal-unit special case), so executing it throws `ArgumentException`. To leave a value unchanged, do not add `/weight`. See [Fluent API](../FluentAPI.md#unit-conversions).
 
 ## Supported Units
 

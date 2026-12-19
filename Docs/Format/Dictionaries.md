@@ -97,16 +97,18 @@ Alchemy.Format(dict, "fe /dict-format:{0}:{1} /fe-opt:true /end:\\n");
 ## Fluent API Equivalent
 
 ```csharp
+using SeanOne.Alchemy;
 using SeanOne.Alchemy.Builder;
 
-AlchemyFormatBuilder.SelectFeDict()
-    .With(FeDictParam.DictFormat, "{0} -> {1}")
-    .With(FeDictParam.KeyFormat, "F2")
-    .With(FeDictParam.ValueFormat, "F2")
-    .With(FeDictParam.End, ", ")
-    .With(FeDictParam.ExcludeLastEnd, true)
-    .With(FeDictParam.FinalPairSeparator, " and ")
-    .BuildRun(myDictionary);
+string output = AlchemyBuilder.SelectFeDict()
+    .WithDictFormat("{0} -> {1}")
+    .WithKeyFormat("F2")
+    .WithValueFormat("F2")
+    .WithEnd(", ")
+    .WithExcludeLastEnd()
+    .WithFinalPairSeparator(" and ")
+    .Execute(myDictionary)
+    .GetString();
 ```
 
 ## Notes
@@ -123,6 +125,6 @@ AlchemyFormatBuilder.SelectFeDict()
 |-------|-------|----------|
 | `'dict-format' parameter is required when processing dictionaries.` | Missing or empty `/dict-format`. | Add `/dict-format:{0}={1}` (or any format with `{0}` and `{1}`). |
 | `Collection elements must implement IFormattable for 'tostring'. Found: KeyValuePair`2` | Using `/tostring` on a dictionary. Each entry is a `KeyValuePair`, which does not implement `IFormattable`. | Use `/key-format` and `/value-format` instead. |
-| `Invalid parameters for dictionary processing: ...` | Using any other parameter that is not supported for dictionaries. | Check your parameter names against the table above. |
+| `Invalid parameters for fe_dictionary processing: ...` | Using any other parameter that is not supported for dictionaries. | Check your parameter names against the table above. |
 
 See [ErrorHandling.md](../ErrorHandling.md) for more details.

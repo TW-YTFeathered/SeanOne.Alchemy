@@ -73,8 +73,10 @@ Applies multiple DSL instructions sequentially.
 ```csharp
 using SeanOne.Alchemy;
 
+// Each instruction needs its own function name when it differs from the previous one:
+// an instruction such as "/tostring:F2" would inherit "cnv" and become "cnv/tostring:F2" (invalid).
 var result = Alchemy.Transform(data, "arr /sort:is")
-                    .Transform("cnv /temp:F->C", "/tostring:F2");
+                    .Transform("cnv /temp:F->C", "fe /tostring:F2 /end:\", \"");
 ```
 
 ### `TransformAsync(...)`

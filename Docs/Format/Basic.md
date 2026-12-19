@@ -55,13 +55,16 @@ Alchemy.Format(5, "/tostring:F2 /prefix:\"Result: \" /begin:( /end:) /suffix:!")
 ## Fluent API Equivalent
 
 ```csharp
+using SeanOne.Alchemy;
 using SeanOne.Alchemy.Builder;
 
-AlchemyFormatBuilder.SelectBasic()
-    .With(BasicParam.ToString, "F2")
-    .With(BasicParam.Prefix, "Value: ")
-    .With(BasicParam.Suffix, " units")
-    .BuildRun(5);
+string output = AlchemyBuilder.SelectBasic()
+    .WithToString("F2")
+    .WithPrefix("Value: ")
+    .WithSuffix(" units")
+    .Execute(5)
+    .GetString();
+// output == "Value: 5.00 units"
 ```
 
 ## Error Cases
