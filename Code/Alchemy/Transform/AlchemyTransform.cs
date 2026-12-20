@@ -48,7 +48,7 @@ partial class Alchemy
             throw new ArgumentNullException("Input object must not be null.");
 
         // 檢查 DSL 指令是否為空或 null
-        if (dslInstructions.Length == 0)
+        if (dslInstructions is null || dslInstructions.Length == 0)
             throw new ArgumentNullException("Alchemy instruction cannot be null or empty");
 
         // 進行深層拷貝，避免對原始物件進行修改
@@ -58,6 +58,9 @@ partial class Alchemy
         string oldDirective = string.Empty;
         foreach (var ins in dslInstructions)
         {
+            if (string.IsNullOrWhiteSpace(ins))
+                throw new ArgumentNullException("Alchemy instruction cannot be null or empty");
+
             var temp = ins.Trim(); // 去除前後空白，但因為 ins 無法被赴值，只能再來一個變數
 
             // 從 DSL 指令中提取指令名稱
